@@ -29,7 +29,9 @@ Future<void> loadSongs() async {
   if (result == null) return;
 
   List<Song> newSongs = [];
+  List<int> newSongsIndexes = [];
 
+  int i = 0;
   for (final song in result.files) {
     songsCount += 1;
     if (currentSongIndex != null) currentSongIndex  = currentSongIndex! + 1;
@@ -57,14 +59,15 @@ Future<void> loadSongs() async {
     );
 
     newSongs.add(songObj);
+    newSongsIndexes.add(i);
   }
 
   
   loadedSongsNotifier.value = [
     ...loadedSongsNotifier.value,
-    ...newSongs,
-  ];
-
+    ...newSongs];
+    
   await saveAllSongs();
   await saveCurrSong(currentSongIndex);
+
 }

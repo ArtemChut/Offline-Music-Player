@@ -54,3 +54,18 @@ Future<void> initLoadPlaylists() async {
       .map((playlist) => Playlist.fromJson(playlist))
       .toList();
 }
+
+// loading indexes of all the songs inside a playlist
+Future<void> loadAllSongsInPlaylist() async {
+  final prefs = await SharedPreferences.getInstance();
+
+  final songsJson = prefs.getStringList(
+    KConstant.songsInsidePlaylist,
+  );
+
+  if (songsJson == null) return;
+
+  songsInsidePlaylist.value = songsJson
+      .map((song) => Song.fromJson(jsonDecode(song)))
+      .toList();
+}

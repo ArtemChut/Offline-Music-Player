@@ -2,11 +2,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
+
 import 'package:music_player/CataloguePage/SongsCataloguePage.dart';
 
 import 'package:music_player/CataloguePage/sideFiled/songInteraction.dart';
 import 'package:music_player/PlaylistsPage/playlistInteractions.dart';
 import 'package:music_player/sideFiles/changingSongProps.dart';
+import 'package:music_player/sideFiles/songs.dart';
 
 import '../../sideFiles/savingPrefs.dart';
 
@@ -32,9 +34,6 @@ bool selecting = false; // whether a user is selecting multiple songs or not
 
 int playlistsCount = 0;
 
-
-int songsCount = 0;
-
 int? currentSongIndex;
 
 final double albumCoverSize = 240.0; // 300px is the width of every card so we give it a little margin
@@ -58,8 +57,19 @@ void loadColours(){
   }
 }
 
+List<Song> tranformIntoObjects(List<int> songs) {
+  List<Song> listOfSongObjects = [];
+
+  List<Song> allSongs = loadedSongsNotifier.value;
+  int length = allSongs.length-1;
+
+  for (int i in songs){
+    listOfSongObjects.add(allSongs[length-i]); // reversing the order as we display them right to left not left to right
+  }
 
 
+  return listOfSongObjects;
+}
 
 
 class PlaylistsPage extends StatefulWidget {
@@ -94,6 +104,7 @@ class _PlatlistsPage extends State<PlaylistsPage> {
   Future<void> initLoadData() async {
     await restoreScrollPosition(scrollController);
   }
+
 
 
 
@@ -260,24 +271,29 @@ class _PlatlistsPage extends State<PlaylistsPage> {
                                 
                                   return GestureDetector(
                                       // single left mouse click
-                                      onTap:() {
+                                      onTap:() async {
                                         if (widget.addingTo) {
-                                          playlist.songsInside?.addAll(widget.songs);
-                      
-                                          allPlaylistsNotifier.value = [
-                                            ...allPlaylistsNotifier.value
-                                          ];
+                                          songsInsidePlaylist.value.addAll(tranformIntoObjects(widget.songs));
+                                          await saveAllSongsInPlaylist();
+                        
+
+                                          Navigator.pushAndRemoveUntil(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) => SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier),
+                                            ),
+                                            (route) => false,
+                                          );
                                         }
-                                        Navigator.pushAndRemoveUntil(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => const SongsCataloguePage(),
-                                          ),
-                                          (route) => false,
-                                        );
+                                        else{
+                                          songsCount = songsInsidePlaylist.value.length; // adjust the song count so that our carousel doesnt go out of bounds
+                                          
+                                          Navigator.push(context, MaterialPageRoute(
+                                              builder: (context) => SongsCataloguePage(type: "playlist", songsValueNotifier: songsInsidePlaylist),
+                                            ));
+                                        }
                                       },
-                      
-                                      //OPEN THAT PLAYLIST
+
                                     
                                       // right mouse click
                                       onSecondaryTapUp: (details) async {

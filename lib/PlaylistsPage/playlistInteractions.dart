@@ -8,8 +8,6 @@ import 'package:music_player/sideFiles/savingPrefs.dart';
 
 import '../sideFiles/playlists.dart';
 
-Playlist playlist = Playlist(name: "");
-
 
 // GETS A VALUE FROM AN INPUT FIELD (NAME OF AN ALBUM)
 final TextEditingController playlistNameController  = TextEditingController();
@@ -22,6 +20,7 @@ Center createPlaylist(
   void Function(VoidCallback) setState,
   BuildContext context,
 ) {
+  Playlist playlist = Playlist(name: "", songsInside: []);
   return Center(
     child: Container(
       width: screenWidth / 3,

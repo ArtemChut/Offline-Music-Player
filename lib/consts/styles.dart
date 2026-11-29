@@ -170,8 +170,7 @@ class BottomNavBar extends StatelessWidget {
 
   const BottomNavBar({
     super.key,
-    required this.currentIndex,
-  });
+    required this.currentIndex});
   
 
   @override
@@ -198,7 +197,7 @@ class BottomNavBar extends StatelessWidget {
         switch (index){
           case 0:
             Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) {
-              return const SongsCataloguePage();
+              return SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier,);
             },));
           case 1:
             await loadSongs();

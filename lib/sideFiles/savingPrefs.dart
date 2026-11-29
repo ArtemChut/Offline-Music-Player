@@ -56,7 +56,7 @@ Future<void> saveScrollBarPos(double x) async {
   );
 }
 
-// saving all the plalists
+// saving all the playlists
 Future<void> saveAllPlaylists() async {
   final prefs = await SharedPreferences.getInstance();
 
@@ -67,5 +67,19 @@ Future<void> saveAllPlaylists() async {
           .map((playlist) => playlist.toJson())
           .toList()
     ),
+  );
+}
+
+// saving all indexes of songs that are inside a palylist
+Future<void> saveAllSongsInPlaylist() async {
+  final prefs = await SharedPreferences.getInstance();
+
+  final songsJson = songsInsidePlaylist.value
+      .map((song) => jsonEncode(song.toJson()))
+      .toList();
+
+  await prefs.setStringList(
+    KConstant.songsInsidePlaylist,
+    songsJson,
   );
 }

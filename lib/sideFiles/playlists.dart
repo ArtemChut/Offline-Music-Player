@@ -4,13 +4,13 @@ class Playlist {
   String name;
   Uint8List? cover;
   String? alteredAlbumCoverPath;
-  List<int>? songsInside;
+  List<int> songsInside;
 
   Playlist({
     required this.name,
     this.cover,
     this.alteredAlbumCoverPath,
-    this.songsInside
+    required this.songsInside
   });
 
   // CONVERT PLAYLIST INTO JSON
@@ -31,9 +31,7 @@ class Playlist {
           ? Uint8List.fromList(List<int>.from(json['cover']))
           : null,
       alteredAlbumCoverPath: json['alteredAlbumCoverPath'],
-      songsInside: json['songsInside'] != null
-          ? List<int>.from(json['songsInside'])
-          : null,
+      songsInside: List<int>.from(json['songsInside'])
     );
   }
 }

@@ -47,10 +47,11 @@ void main() async {
   // CHECKING WHETHER IT'S A FIRST EVER LAUNCH BY A USER
   isFirstView.value = prefs.getBool(KConstant.firstViewKey) ?? true;
 
-  //clearSongs(); // for debugging purposes
-  //clearCurr();
 
-  //clearTime();
+  clearSongs(); // for debugging purposes
+  clearCurr();
+
+  clearTime();
 
   // loading a theme colour
   isLightModeNotifier.value = prefs.getBool(KConstant.themeModeKey) ?? false;
@@ -71,7 +72,7 @@ void main() async {
           theme: ThemeData.light(),
           darkTheme: ThemeData.dark(),
       
-          home: isFirstView.value ? const MainPage() : const SongsCataloguePage()
+          home: isFirstView.value ? const MainPage() : SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier,)
       );
     },
     )
@@ -159,7 +160,7 @@ class MainPage extends StatelessWidget {
                         await prefs.setBool(KConstant.firstViewKey, false);
                     
                         Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) {
-                          return SongsCataloguePage();
+                          return SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier,);
                         },));
                       },
                       child:

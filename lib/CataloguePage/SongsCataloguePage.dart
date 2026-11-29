@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
+
 import 'package:music_player/sideFiles/changingSongProps.dart';
 
 import '../sideFiles/loadNotifiers.dart';
@@ -56,7 +57,10 @@ final AudioPlayer audioPlayer = AudioPlayer();
 
 
 class SongsCataloguePage extends StatefulWidget {
-  const SongsCataloguePage({super.key});
+  // loading all songs when type == song while only songs inside a playlist when loading a playlist
+  final String type;
+  final ValueNotifier songsValueNotifier;
+  const SongsCataloguePage({super.key, required this.type, required this.songsValueNotifier});
 
   @override
   State<SongsCataloguePage> createState() => _SongsCatalogueState();
@@ -79,8 +83,8 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
   }
 
   Future<void> initLoadData() async {
-    await initLoadSongsList();
-    songsCount = loadedSongsNotifier.value.length;
+    songsCount = widget.songsValueNotifier.value.length;
+
 
     await initLoadCurrSong();
     currentSongIndex = currentSongNotifier.value;
@@ -89,7 +93,6 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
 
 
     if (currentSongIndex != null){
-
 
       try{
         await audioPlayer.setFilePath(loadedSongsNotifier.value[songsCount - 1 - currentSongIndex!].path); // loading the song using its path
@@ -199,7 +202,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                     ),
                     
                     child: ValueListenableBuilder(
-                      valueListenable: loadedSongsNotifier, builder: (context, listOfSongs, child) {
+                      valueListenable: widget.songsValueNotifier, builder: (context, listOfSongs, child) {
                         
                         if (listOfSongs.isEmpty){
                           return Center(child: Text("nooooo, your song catalogue is empty, add some songs right now by clicking a bottom nav bar button!!"));
@@ -232,7 +235,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                                 return GestureDetector(
                                     // single left mouse click
                                     onTap: () async {
-                                      await changeSong(index, loadedSongsNotifier, scrollController); // changing the song currently playing
+                                      await changeSong(index, widget.songsValueNotifier, scrollController); // changing the song currently playing
                                       setState(() {
                                         // mb, ik it looks stupid but otherwise the update (new currently selected song) isnt being properly displayed
                                         currentSongIndex = currentSongIndex;
