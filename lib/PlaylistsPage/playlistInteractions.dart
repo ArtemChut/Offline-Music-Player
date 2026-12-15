@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import 'package:music_player/PlaylistsPage/PlaylistsPage.dart';
+
 import 'package:music_player/consts/notifiers.dart';
+
 import 'package:music_player/consts/styles.dart';
+
 import 'package:music_player/sideFiles/changingSongProps.dart';
 import 'package:music_player/sideFiles/savingPrefs.dart';
 
@@ -10,21 +14,46 @@ import '../sideFiles/playlists.dart';
 
 
 // GETS A VALUE FROM AN INPUT FIELD (NAME OF AN ALBUM)
-final TextEditingController playlistNameController  = TextEditingController();
+TextEditingController playlistNameController = TextEditingController();
 
-Center createPlaylist(
-  double screenWidth,
-  Color? cardColour,
-  Color? mainCardColour,
-  screenHeight,
-  void Function(VoidCallback) setState,
-  BuildContext context,
-) {
-  Playlist playlist = Playlist(name: "", songsInside: []);
-  return Center(
+// creates an empty playlist every time u run this class
+Playlist playlist = Playlist(name: "", songsInside: []);
+
+class CreatePlaylist extends StatefulWidget {
+  final double screenWidth;
+  final double screenHeight;
+  final Color mainCardColour;
+
+  const CreatePlaylist({
+    super.key,
+    required this.screenWidth,
+    required this.screenHeight,
+    required this.mainCardColour
+    });
+
+  @override
+  State<CreatePlaylist> createState() => _CreatePlaylistState();
+}
+
+class _CreatePlaylistState extends State<CreatePlaylist> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    playlistNameController  = TextEditingController();
+
+    // creates an empty playlist
+    playlist = Playlist(name: "", songsInside: []);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Center(
     child: Container(
-      width: screenWidth / 3,
-      height: screenWidth / 3,
+      width: widget.screenWidth / 3,
+      height: widget.screenWidth / 3,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: cardColour,
@@ -32,7 +61,7 @@ Center createPlaylist(
       ),
 
       child: Padding(
-        padding: EdgeInsetsGeometry.symmetric(horizontal: screenWidth * 0.07),
+        padding: EdgeInsetsGeometry.symmetric(horizontal: widget.screenWidth * 0.07),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -46,14 +75,14 @@ Center createPlaylist(
                   await changeAlbumCover(playlist, setState);
                 },
                 child: Container(
-                  height: screenWidth / 6,
+                  height: widget.screenWidth / 6,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    color: mainCardColour,
+                    color: widget.mainCardColour,
                   ),
                   alignment: Alignment.center,
                         
-                  child: displayAlbumCover(playlist, false, screenHeight, screenWidth / 10, "playlist")
+                  child: displayAlbumCover(playlist, false, widget.screenHeight, widget.screenWidth / 10)
                 ),
               ),
             ),
@@ -70,6 +99,8 @@ Center createPlaylist(
               )
             ),
 
+
+            // submitting a ready playlist
             FilledButton.tonal(
               style: FilledButton.styleFrom(
                 backgroundColor: const Color.fromARGB(255, 100, 208, 96)
@@ -77,7 +108,7 @@ Center createPlaylist(
               onPressed: () async {
                 playlist.name = playlistNameController.text;
 
-                if (playlistNameController.text.isEmpty){
+                if (playlistNameController.text.isEmpty){ // checking whetehr there's a name given to a playlsit
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Center(child: Text("Provide a name to ur playlist")),
@@ -89,20 +120,40 @@ Center createPlaylist(
                 else{
                   allPlaylistsNotifier.value = [...allPlaylistsNotifier.value, playlist];
                   await saveAllPlaylists();
-
+                  
+                  // going back to the menu with all the playlists
                   setState(() {
                     creatingPlaylist = false;
-                  },);
+                  });
 
+                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) {
+                    return const PlaylistsPage(addingTo: false, songs: []);
+                  },));
+
+                  // incrementing the number of playlists in a catalogue
                   playlistsCount += 1;
-                  playlist.songsInside = [];
-                };
+                }
               },
               child: Text("Create a playlist")
-            )
+            ),
+
+
+            // a cancel button (stop creating a playlist)
+            TextButton(onPressed: () {
+              // going back to the menu with all the playlists
+              setState(() {
+                creatingPlaylist = false;
+              });
+
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) {
+                return const PlaylistsPage(addingTo: false, songs: []);
+              },));
+            }, 
+              child: Text("Cancel. Go back ->"))
             ],
         ),
       ),
     ),
   );
+  }
 }

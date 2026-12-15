@@ -6,5 +6,5 @@ class KConstant{
   static const String timePlayedKey = "timePlyedKey"; // saving time in ms that a song has already been played for
   static const String scrollBarPosKey = "scrollBarPosKey"; // x coordinate of our carousel
   static const String allPlaylistsKey = "allPlaylistsKey"; // saved indexes of all the songs that r put inside playlists
-  static const String songsInsidePlaylist = "songsInsidePlaylist"; // indexes of all the songs inside a playlist
+  static const String songsInsidePlaylistKey = "songsInsidePlaylist"; // indexes of all the songs inside a playlist
 }

@@ -8,6 +8,7 @@ import 'package:music_player/CataloguePage/SongsCataloguePage.dart';
 import 'package:music_player/CataloguePage/sideFiled/songInteraction.dart';
 import 'package:music_player/PlaylistsPage/playlistInteractions.dart';
 import 'package:music_player/sideFiles/changingSongProps.dart';
+import 'package:music_player/sideFiles/loadNotifiers.dart';
 import 'package:music_player/sideFiles/songs.dart';
 
 import '../../sideFiles/savingPrefs.dart';
@@ -57,7 +58,7 @@ void loadColours(){
   }
 }
 
-List<Song> tranformIntoObjects(List<int> songs) {
+List<Song> transfromIntoObjects(List<int> songs) {
   List<Song> listOfSongObjects = [];
 
   List<Song> allSongs = loadedSongsNotifier.value;
@@ -98,13 +99,16 @@ class _PlatlistsPage extends State<PlaylistsPage> {
       saveScrollBarPos(scrollController.offset);
     });
 
+
     initLoadData(); // initialise all data (notifiers)
   }
 
   Future<void> initLoadData() async {
     await restoreScrollPosition(scrollController);
-  }
 
+    await initLoadPlaylists();
+    playlistsCount = allPlaylistsNotifier.value.length;
+  }
 
 
 
@@ -226,13 +230,10 @@ class _PlatlistsPage extends State<PlaylistsPage> {
                     child: Stack(
                       children: [
                         if (creatingPlaylist)
-                          createPlaylist(
-                            screenWidth,
-                            cardColour,
-                            cardBackgroundColour,
-                            screenHeight,
-                            setState,
-                            context                        
+                          CreatePlaylist(
+                            screenWidth: screenWidth,
+                            mainCardColour: cardColour!,
+                            screenHeight: screenHeight
                           )
                           
                         else
@@ -273,9 +274,8 @@ class _PlatlistsPage extends State<PlaylistsPage> {
                                       // single left mouse click
                                       onTap:() async {
                                         if (widget.addingTo) {
-                                          songsInsidePlaylist.value.addAll(tranformIntoObjects(widget.songs));
-                                          await saveAllSongsInPlaylist();
-                        
+                                          playlist.songsInside.addAll(transfromIntoObjects(widget.songs));
+                                          await saveAllPlaylists();   
 
                                           Navigator.pushAndRemoveUntil(
                                             context,
@@ -287,7 +287,14 @@ class _PlatlistsPage extends State<PlaylistsPage> {
                                         }
                                         else{
                                           songsCount = songsInsidePlaylist.value.length; // adjust the song count so that our carousel doesnt go out of bounds
+
+                                          songsInsidePlaylist.value = playlist.songsInside;
+                                          await saveAllSongsInPlaylist();
                                           
+                                          // make sure we don't go out of bounds when returning to the same menu
+                                          currentSongIndex = null;
+                                          await saveCurrSong(currentSongIndex);
+
                                           Navigator.push(context, MaterialPageRoute(
                                               builder: (context) => SongsCataloguePage(type: "playlist", songsValueNotifier: songsInsidePlaylist),
                                             ));

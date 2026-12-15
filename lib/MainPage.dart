@@ -36,6 +36,18 @@ Future<void> clearTime() async {
   await prefs.remove(KConstant.timePlayedKey);
 }
 
+Future<void> clearPlaylists() async {
+  allPlaylistsNotifier.value = [];
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.remove(KConstant.allPlaylistsKey);
+}
+
+Future<void> clearSongsInPlaylist() async {
+  songsInsidePlaylist.value = [];
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.remove(KConstant.songsInsidePlaylistKey);
+}
+
 
 
 
@@ -48,10 +60,13 @@ void main() async {
   isFirstView.value = prefs.getBool(KConstant.firstViewKey) ?? true;
 
 
-  clearSongs(); // for debugging purposes
-  clearCurr();
+  // clearSongs(); // for debugging purposes
+  // clearCurr();
 
-  clearTime();
+  // clearTime();
+  // clearPlaylists();
+  // clearSongsInPlaylist();
+
 
   // loading a theme colour
   isLightModeNotifier.value = prefs.getBool(KConstant.themeModeKey) ?? false;

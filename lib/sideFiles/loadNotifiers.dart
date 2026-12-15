@@ -60,7 +60,7 @@ Future<void> loadAllSongsInPlaylist() async {
   final prefs = await SharedPreferences.getInstance();
 
   final songsJson = prefs.getStringList(
-    KConstant.songsInsidePlaylist,
+    KConstant.songsInsidePlaylistKey,
   );
 
   if (songsJson == null) return;

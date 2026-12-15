@@ -47,34 +47,32 @@ class Texts {
 // CHECKING WHETHER A SONG HAS AN ALBUM COVER, IF YES LOAD IT, OTHERWISE - LOAD A BASIC PHOTO
 
 // NOW THIS ALSO WORKS FOR PLAYLISTS SO IGNORE currentSong
-Widget displayAlbumCover(object, bool currentSong, double screenHeight, double albumCoverSize, String type) {
+Widget displayAlbumCover(
+  object, 
+  bool currentSong, 
+  double screenHeight, 
+  double albumCoverSize
+  ) {
 
   // if a song has no album cover
   if (object.cover == null && object.alteredAlbumCoverPath == null){
     // load a pre-installed img/icon
 
-    // if a playlist - display an add icon
-    if (type == "playlist"){
-      return Icon(
-        Icons.add_rounded,
-        size: albumCoverSize
-      ); // scale down a bit if it's a currently selected song
-    }
-    // if a song - load a pre-installed img
-    else{
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: SvgPicture.asset("assets/images/musicNote.svg",
-        colorFilter: ColorFilter.mode(
-            isLightModeNotifier.value ?
-            const Color.fromARGB(57, 0, 0, 0) : const Color.fromARGB(40, 194, 194, 194),
-          BlendMode.srcIn,
-        ),
-        width: currentSong ? screenHeight*0.8*0.3 : albumCoverSize
-      ) // scale down a bit if it's a currently selected song
-      );
-    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: SvgPicture.asset("assets/images/musicNote.svg",
+      colorFilter: ColorFilter.mode(
+          isLightModeNotifier.value ?
+          const Color.fromARGB(57, 0, 0, 0) : const Color.fromARGB(40, 194, 194, 194),
+        BlendMode.srcIn,
+      ),
+      width: currentSong ? screenHeight*0.8*0.3 : albumCoverSize
+    ) // scale down a bit if it's a currently selected song
+    );
+
   }
+
+
   // if a song has an album cover
   else{
     // if the album cover wasn't manually put in by a user (not a path to an img)

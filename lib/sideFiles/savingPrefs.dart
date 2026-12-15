@@ -79,7 +79,7 @@ Future<void> saveAllSongsInPlaylist() async {
       .toList();
 
   await prefs.setStringList(
-    KConstant.songsInsidePlaylist,
+    KConstant.songsInsidePlaylistKey,
     songsJson,
   );
 }

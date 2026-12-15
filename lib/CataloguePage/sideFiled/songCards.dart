@@ -33,7 +33,7 @@ Padding SongCard( void Function(VoidCallback) setState,
             SizedBox(height: screenHeight*0.6*0.08*0.6),
 
 
-            displayAlbumCover(song, currentSong, screenHeight, albumCoverSize, "song"),
+            displayAlbumCover(song, currentSong, screenHeight, albumCoverSize),
             
 
             // SONG NAME + ARTIST NAME
