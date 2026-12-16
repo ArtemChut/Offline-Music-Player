@@ -136,13 +136,6 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
         }
         return KeyEventResult.ignored;
       },
-      child: GestureDetector(
-        onTap:() {
-          setState(() {
-            selecting = false;
-            selectedSongs.clear();
-          });
-        },
         child: ValueListenableBuilder(
           valueListenable: isLightModeNotifier,
           builder: (context, isLightMode, child) {
@@ -189,206 +182,242 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
         
                 child: Center(
                   // EVRYTHING INSIDE THE PAGE
-                  child: Container(
-                    width: double.maxFinite,
-                    height: screenHeight - (screenHeight/23*2)-114, // thingy in the brackets is how big the padding is, 114 is the height of a bottom nav bar
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screenWidth*0.06,
-                      vertical: screenHeight*0.05
-                    ),
-                    decoration: BoxDecoration(
-                      color: cardBackgroundColour,
-                      borderRadius: BorderRadius.circular(20) 
-                    ),
-                    
-                    child: ValueListenableBuilder(
-                      valueListenable: widget.songsValueNotifier, builder: (context, listOfSongs, child) {
-                        
-                        if (listOfSongs.isEmpty){
-                          return Center(child: Text("nooooo, your song catalogue is empty, add some songs right now by clicking a bottom nav bar button!!"));
-                        }
-        
-                        return Listener(
-                            onPointerSignal: (event) {
-                              if (event is PointerScrollEvent && scrollController.hasClients){
-                                scrollController.jumpTo((scrollController.offset + (event.scrollDelta.dy > 0 ? cardWidth/2 : -cardWidth/2))
-                                  .clamp(
-                                    0.0,
-                                    scrollController.position.maxScrollExtent,
-                                  ),
-                                );
-                              }
-                            },
-        
-                            // the cards themself
-                            child: ListView.builder(
-                              itemCount: listOfSongs.length,
-                              scrollDirection: Axis.horizontal,
-                              controller: scrollController,
-                              itemBuilder: (context, index) {
-        
-                                final currSongIndexReversed = songsCount-1-index; // we add songs right to left, so we reverse the i
-                            
-                                final song = listOfSongs[currSongIndexReversed];
-        
+
+                  // a button locating a song user's currently on
+                  child: Stack(
+                    children: [
+                      GestureDetector(
+                        onTap:() {
+                          setState(() {
+                            selecting = false;
+                            selectedSongs.clear();
+                          });
+                        },
+
+                        // all elements inside the main box (all music cards are inside here)
+                        child: Container(
+                          width: double.maxFinite,
+                          height: screenHeight - (screenHeight/23*2)-114, // thingy in the brackets is how big the padding is, 114 is the height of a bottom nav bar
+                          padding: EdgeInsets.symmetric(
+                            horizontal: screenWidth*0.06,
+                            vertical: screenHeight*0.05
+                          ),
+                          decoration: BoxDecoration(
+                            color: cardBackgroundColour,
+                            borderRadius: BorderRadius.circular(20) 
+                          ),
+                          
+                          // all music cards
+                          child: ValueListenableBuilder(
+                            valueListenable: widget.songsValueNotifier, builder: (context, listOfSongs, child) {
                               
-                                return GestureDetector(
-                                    // single left mouse click
-                                    onTap: () async {
-                                      await changeSong(index, widget.songsValueNotifier, scrollController); // changing the song currently playing
-                                      setState(() {
-                                        // mb, ik it looks stupid but otherwise the update (new currently selected song) isnt being properly displayed
-                                        currentSongIndex = currentSongIndex;
-                                      });
-                                    },
-                                  
-                                    // right mouse click
-                                    onSecondaryTapUp: (details) async {
-                                      // get the position of the mouse
-                                      final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
-                                  
-                                      final mousePosition = overlay.globalToLocal(details.globalPosition);
-                                  
-                                      // show the popup menu at the mouse position
-                                      final action = await showMenu<String>(
-                                        context: context,
-                                        position: RelativeRect.fromLTRB(
-                                          mousePosition.dx,
-                                          mousePosition.dy,
-                                          overlay.size.width - mousePosition.dx,
-                                          overlay.size.height - mousePosition.dy,
+                              if (listOfSongs.isEmpty){
+                                return Center(child: Text("nooooo, your song catalogue is empty, add some songs right now by clicking a bottom nav bar button!!"));
+                              }
+                                
+                              return Listener(
+                                  onPointerSignal: (event) {
+                                    if (event is PointerScrollEvent && scrollController.hasClients){
+                                      scrollController.jumpTo((scrollController.offset + (event.scrollDelta.dy > 0 ? cardWidth/2 : -cardWidth/2))
+                                        .clamp(
+                                          0.0,
+                                          scrollController.position.maxScrollExtent,
                                         ),
-                                        
-                                        // DISPLAYING THE POP UPS LIST THAT ALLOW TO MODIFY PROPERTIES OF A SONG
-                                        items: [
-                                          ...popUps(selecting)
-                                        ]
                                       );
+                                    }
+                                  },
+                                
+                                  // the cards themselve
+                                  child: ListView.builder(
+                                    itemCount: listOfSongs.length,
+                                    scrollDirection: Axis.horizontal,
+                                    controller: scrollController,
+                                    itemBuilder: (context, index) {
+                                
+                                      final currSongIndexReversed = songsCount-1-index; // we add songs right to left, so we reverse the i
                                   
-                                      // handles the selected action
-                                      switch (action) {
-                                        case "delete":
-                                          // if selecting multiple songs
-                                          if (selecting){
-                                            selectedSongs.sort((a, b) => b.compareTo(a)); // sort the list from largest index to smallest in order not to get an our of range error
-
-                                            // removing each song one by one
-                                            for (int song_index in selectedSongs){
-                                              deleteSong(loadedSongsNotifier.value[loadedSongsNotifier.value.length-1-song_index], loadedSongsNotifier.value.length-1-song_index);
-                                            }
+                                      final song = listOfSongs[currSongIndexReversed];
+                                
+                                    
+                                      return GestureDetector(
+                                          // single left mouse click
+                                          onTap: () async {
+                                            await changeSong(index, widget.songsValueNotifier, scrollController); // changing the song currently playing
                                             setState(() {
-                                              selecting = false;
-                                              selectedSongs.clear();
+                                              // mb, ik it looks stupid but otherwise the update (new currently selected song) isnt being properly displayed
+                                              currentSongIndex = currentSongIndex;
                                             });
-                                          }
-                                          // if deleting a single song
-                                          else{
-                                            deleteSong(song, index);
-                                          }
-                                        case "name":
-                                          changeSongProps("name", song, context, setState);
-
-                                        case "artist":
-                                          changeSongProps("artist", song, context, setState);
-
-                                        case "albumCover":
-                                          changeAlbumCover(song, setState);
-
-                                        case "addToPlaylist":
-                                          final List<int> songsToPass = selectedSongs.isEmpty ? [index] : selectedSongs;
-
-                                          Navigator.push(context, MaterialPageRoute(builder: (context) {
-                                            return PlaylistsPage(addingTo: true, songs: songsToPass);
-                                          },));
-                                          setState(() {
-                                            selecting = false; // user is no longer selecting any songs
-                                            selectedSongs = [];
-                                          });
-
-                                        case "select":
-                                          setState(() {
-                                            selecting = true;
-                                          });
-                                      }
-                                    },
-                                  
-                                  
-                                            
-                                    child: SizedBox(
-                                      width: cardWidth,
-                                      child: Card(
-                                        color: index == currentSongIndex ? selectedCardColour : cardColour,
-                                  
-                                        child: Stack(
-                                          children: [
-                                          // allows to select multiple songs
-                                          if (selecting)
-                                            IconButton(
-                                              onPressed: () {
+                                          },
+                                        
+                                          // right mouse click
+                                          onSecondaryTapUp: (details) async {
+                                            // get the position of the mouse
+                                            final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+                                        
+                                            final mousePosition = overlay.globalToLocal(details.globalPosition);
+                                        
+                                            // show the popup menu at the mouse position
+                                            final action = await showMenu<String>(
+                                              context: context,
+                                              position: RelativeRect.fromLTRB(
+                                                mousePosition.dx,
+                                                mousePosition.dy,
+                                                overlay.size.width - mousePosition.dx,
+                                                overlay.size.height - mousePosition.dy,
+                                              ),
+                                              
+                                              // DISPLAYING THE POP UPS LIST THAT ALLOW TO MODIFY PROPERTIES OF A SONG
+                                              items: [
+                                                ...popUps(selecting)
+                                              ]
+                                            );
+                                        
+                                            // handles the selected action
+                                            switch (action) {
+                                              case "delete":
+                                                // if selecting multiple songs
+                                                if (selecting){
+                                                  selectedSongs.sort((a, b) => b.compareTo(a)); // sort the list from largest index to smallest in order not to get an our of range error
+                        
+                                                  // removing each song one by one
+                                                  for (int song_index in selectedSongs){
+                                                    deleteSong(loadedSongsNotifier.value[loadedSongsNotifier.value.length-1-song_index], loadedSongsNotifier.value.length-1-song_index);
+                                                  }
+                                                  setState(() {
+                                                    selecting = false;
+                                                    selectedSongs.clear();
+                                                  });
+                                                }
+                                                // if deleting a single song
+                                                else{
+                                                  deleteSong(song, index);
+                                                }
+                                              case "name":
+                                                changeSongProps("name", song, context, setState);
+                        
+                                              case "artist":
+                                                changeSongProps("artist", song, context, setState);
+                        
+                                              case "albumCover":
+                                                changeAlbumCover(song, setState);
+                        
+                                              case "addToPlaylist":
+                                                final List<int> songsToPass = selectedSongs.isEmpty ? [index] : selectedSongs;
+                        
+                                                Navigator.push(context, MaterialPageRoute(builder: (context) {
+                                                  return PlaylistsPage(addingTo: true, songs: songsToPass);
+                                                },));
                                                 setState(() {
-                                                  // remove from a list of selected songs if the song has already been selected
-                                                  if (selectedSongs.contains(index)) {
-                                                    selectedSongs.remove(index);
-                                                  }
-                                                  // add to a list of selected songs if it's not inside the list yet
-                                                  else {
-                                                    selectedSongs.add(index);
-                                                  }
+                                                  selecting = false; // user is no longer selecting any songs
+                                                  selectedSongs = [];
                                                 });
-                                              },
-                                              icon: Icon(
-                                                selectedSongs.contains(index)
-                                                    ? Icons.check_circle // if selected
-                                                    : Icons.circle_outlined, // if not selected
-                                                size: screenHeight*0.8*0.05
+                        
+                                              case "select":
+                                                setState(() {
+                                                  selecting = true;
+                                                });
+                                            }
+                                          },
+                                        
+                                        
+                                                  
+                                          child: SizedBox(
+                                            width: cardWidth,
+                                            child: Card(
+                                              color: index == currentSongIndex ? selectedCardColour : cardColour,
+                                        
+                                              child: Stack(
+                                                children: [
+                                                // allows to select multiple songs
+                                                if (selecting)
+                                                  IconButton(
+                                                    onPressed: () {
+                                                      setState(() {
+                                                        // remove from a list of selected songs if the song has already been selected
+                                                        if (selectedSongs.contains(index)) {
+                                                          selectedSongs.remove(index);
+                                                        }
+                                                        // add to a list of selected songs if it's not inside the list yet
+                                                        else {
+                                                          selectedSongs.add(index);
+                                                        }
+                                                      });
+                                                    },
+                                                    icon: Icon(
+                                                      selectedSongs.contains(index)
+                                                          ? Icons.check_circle // if selected
+                                                          : Icons.circle_outlined, // if not selected
+                                                      size: screenHeight*0.8*0.05
+                                                    ),
+                                                  ),
+                                
+                                                Padding(
+                                                padding: EdgeInsetsGeometry.symmetric(
+                                                  vertical: 12,
+                                                  horizontal: cardWidth*0.05
+                                                ),
+                                                
+                                                child:
+                                                  // if a song is a song currently playing
+                                                  index == currentSongIndex
+                                                  ? SongCard(
+                                                      setState,
+                                                      albumCoverSize: albumCoverSize,
+                                                      cardColour: cardColour,
+                                                      cardWidth: cardWidth,
+                                                      currentSongIndex: currentSongIndex,
+                                                      index: index,
+                                                      screenHeight: screenHeight,
+                                                      selectedCardColour: selectedCardColour,
+                                                      song: song,
+                                                      currentSong: true,
+                                                      scrollController: scrollController
+                                                    )
+                                                  // if a song is a song not currently playing
+                                                  : SongCard(
+                                                      setState,
+                                                      albumCoverSize: albumCoverSize,
+                                                      cardColour: cardColour,
+                                                      cardWidth: cardWidth,
+                                                      currentSongIndex: currentSongIndex,
+                                                      index: index,
+                                                      screenHeight: screenHeight,
+                                                      selectedCardColour: selectedCardColour,
+                                                      song: song,
+                                                      currentSong: false,
+                                                      scrollController: scrollController
+                                                    ),
+                                                ),]
                                               ),
                                             ),
-        
-                                          Padding(
-                                          padding: EdgeInsetsGeometry.symmetric(
-                                            vertical: 12,
-                                            horizontal: cardWidth*0.05
                                           ),
-                                          
-                                          child:
-                                            // if a song is a song currently playing
-                                            index == currentSongIndex
-                                            ? SongCard(
-                                                setState,
-                                                albumCoverSize: albumCoverSize,
-                                                cardColour: cardColour,
-                                                cardWidth: cardWidth,
-                                                currentSongIndex: currentSongIndex,
-                                                index: index,
-                                                screenHeight: screenHeight,
-                                                selectedCardColour: selectedCardColour,
-                                                song: song,
-                                                currentSong: true,
-                                                scrollController: scrollController
-                                              )
-                                            // if a song is a song not currently playing
-                                            : SongCard(
-                                                setState,
-                                                albumCoverSize: albumCoverSize,
-                                                cardColour: cardColour,
-                                                cardWidth: cardWidth,
-                                                currentSongIndex: currentSongIndex,
-                                                index: index,
-                                                screenHeight: screenHeight,
-                                                selectedCardColour: selectedCardColour,
-                                                song: song,
-                                                currentSong: false,
-                                                scrollController: scrollController
-                                              ),
-                                          ),]
-                                        ),
-                                      ),
-                                    ),
-                                );
-                            },),
-                        );
+                                      );
+                                  },),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+
+                      // a button allowing to teleport where the song currently playing is
+                      IconButton(
+                        style: IconButtonStyles.iconButton,
+                        onPressed: () {
+                          if (currentSongIndex != null){
+                            scrollController.jumpTo(
+                              (cardWidth*currentSongIndex! + cardWidth/2).clamp(
+                                0.0,
+                                scrollController.position.maxScrollExtent,
+                              ),
+                            );
+                          }
                       },
-                    ),
+                      icon: Icon(
+                        Icons.location_on_outlined,
+                        size: screenWidth*0.03
+                        )
+                      ),
+                    ]
                   ),
               ),
             ),
@@ -402,7 +431,6 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
           );
           },
         ),
-      ),
     );
   }
 }
