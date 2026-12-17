@@ -7,4 +7,5 @@ class KConstant{
   static const String scrollBarPosKey = "scrollBarPosKey"; // x coordinate of our carousel
   static const String allPlaylistsKey = "allPlaylistsKey"; // saved indexes of all the songs that r put inside playlists
   static const String songsInsidePlaylistKey = "songsInsidePlaylist"; // indexes of all the songs inside a playlist
+  static const String songPlayingInKey = "songPlayingInKey"; // shows what playlist a song's currently playing in (null=all loaded songs)
 }

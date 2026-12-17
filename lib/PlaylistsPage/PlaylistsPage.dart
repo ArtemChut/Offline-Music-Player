@@ -280,7 +280,7 @@ class _PlatlistsPage extends State<PlaylistsPage> {
                                           Navigator.pushAndRemoveUntil(
                                             context,
                                             MaterialPageRoute(
-                                              builder: (context) => SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier),
+                                              builder: (context) => SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier, indexOfPlaylist: null),
                                             ),
                                             (route) => false,
                                           );
@@ -291,12 +291,9 @@ class _PlatlistsPage extends State<PlaylistsPage> {
                                           songsInsidePlaylist.value = playlist.songsInside;
                                           await saveAllSongsInPlaylist();
                                           
-                                          // make sure we don't go out of bounds when returning to the same menu
-                                          currentSongIndex = null;
-                                          await saveCurrSong(currentSongIndex);
-
+                                          
                                           Navigator.push(context, MaterialPageRoute(
-                                              builder: (context) => SongsCataloguePage(type: "playlist", songsValueNotifier: songsInsidePlaylist),
+                                              builder: (context) => SongsCataloguePage(type: "playlist", songsValueNotifier: songsInsidePlaylist, indexOfPlaylist: allPlaylistsNotifier.value.indexOf(playlist)),
                                             ));
                                         }
                                       },

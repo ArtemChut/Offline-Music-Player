@@ -69,3 +69,9 @@ Future<void> loadAllSongsInPlaylist() async {
       .map((song) => Song.fromJson(jsonDecode(song)))
       .toList();
 }
+
+// loading the index of a playlist that a currently currently playing is playing in
+Future<void> loadSongPlayingIn() async {
+  final prefs = await SharedPreferences.getInstance();
+  songPlayingIn.value = prefs.getInt(KConstant.songPlayingInKey);
+}

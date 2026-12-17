@@ -195,7 +195,7 @@ class BottomNavBar extends StatelessWidget {
         switch (index){
           case 0:
             Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) {
-              return SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier,);
+              return SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier, indexOfPlaylist: null);
             },));
           case 1:
             await loadSongs();

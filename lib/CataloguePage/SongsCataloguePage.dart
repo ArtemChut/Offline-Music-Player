@@ -52,6 +52,7 @@ void loadColours(){
   }
 }
 
+
 // ALLOWS TO PLAY MUSIC FILES
 final AudioPlayer audioPlayer = AudioPlayer();
 
@@ -60,7 +61,13 @@ class SongsCataloguePage extends StatefulWidget {
   // loading all songs when type == song while only songs inside a playlist when loading a playlist
   final String type;
   final ValueNotifier songsValueNotifier;
-  const SongsCataloguePage({super.key, required this.type, required this.songsValueNotifier});
+  final int? indexOfPlaylist;
+  const SongsCataloguePage({
+    super.key,
+    required this.type,
+    required this.songsValueNotifier,
+    required this.indexOfPlaylist
+    });
 
   @override
   State<SongsCataloguePage> createState() => _SongsCatalogueState();
@@ -69,6 +76,16 @@ class SongsCataloguePage extends StatefulWidget {
 class _SongsCatalogueState extends State<SongsCataloguePage> {
   // ALLOWS TO SCROLL THROUGH THE SONGS CAROUSEL
   ScrollController scrollController = ScrollController(); 
+
+
+  bool correctColour() {
+      if (widget.indexOfPlaylist == songPlayingIn.value){
+          return true;
+      }
+      return false;
+  }
+
+
   
   @override
   void initState() {
@@ -92,8 +109,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
     await restoreScrollPosition(scrollController);
 
 
-    if (currentSongIndex != null){
-
+    if (currentSongIndex != null && widget.indexOfPlaylist == songPlayingIn.value){
       try{
         await audioPlayer.setFilePath(loadedSongsNotifier.value[songsCount - 1 - currentSongIndex!].path); // loading the song using its path
 
@@ -105,7 +121,9 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
         // if user interacts with a song before everything had enough time to be initialised - don't do anything
       }
     }
-  }
+
+
+}
 
 
 
@@ -242,9 +260,12 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                                       return GestureDetector(
                                           // single left mouse click
                                           onTap: () async {
+                                            songPlayingIn.value = widget.indexOfPlaylist;
+                                            await saveSongPlayingIn();
+
                                             await changeSong(index, widget.songsValueNotifier, scrollController); // changing the song currently playing
                                             setState(() {
-                                              // mb, ik it looks stupid but otherwise the update (new currently selected song) isnt being properly displayed
+                                              // mb, ik it looks stupid but otherwise the update (new currently playing song) isnt being properly displayed
                                               currentSongIndex = currentSongIndex;
                                             });
                                           },
@@ -324,7 +345,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                                           child: SizedBox(
                                             width: cardWidth,
                                             child: Card(
-                                              color: index == currentSongIndex ? selectedCardColour : cardColour,
+                                              color: index == currentSongIndex && correctColour() ? selectedCardColour : cardColour,
                                         
                                               child: Stack(
                                                 children: [
@@ -359,7 +380,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                                                 
                                                 child:
                                                   // if a song is a song currently playing
-                                                  index == currentSongIndex
+                                                  index == currentSongIndex && widget.indexOfPlaylist == songPlayingIn.value
                                                   ? SongCard(
                                                       setState,
                                                       albumCoverSize: albumCoverSize,

@@ -28,13 +28,13 @@ Future<void> saveCurrSong(int? currentSongIndex) async {
 
   if (currentSongIndex == null || currentSongIndex < 0) { // dont allow the index to be < 0
     await prefs.remove(KConstant.currentSongKey);
+    return;
   }
-  else{
-    await prefs.setInt(
-      KConstant.currentSongKey,
-      currentSongIndex
-    );
-  }
+
+  await prefs.setInt(
+    KConstant.currentSongKey,
+    currentSongIndex
+  );
 }
 
 
@@ -82,4 +82,15 @@ Future<void> saveAllSongsInPlaylist() async {
     KConstant.songsInsidePlaylistKey,
     songsJson,
   );
+}
+
+// saving an index of a playlist that a song currently playing is playing in
+Future<void> saveSongPlayingIn() async {
+  final prefs = await SharedPreferences.getInstance();
+  if (songPlayingIn.value == null) {
+    await prefs.remove(KConstant.songPlayingInKey);
+    return;
+  }
+
+  await prefs.setInt(KConstant.songPlayingInKey, songPlayingIn.value!);
 }

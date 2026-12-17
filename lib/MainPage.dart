@@ -87,7 +87,7 @@ void main() async {
           theme: ThemeData.light(),
           darkTheme: ThemeData.dark(),
       
-          home: isFirstView.value ? const MainPage() : SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier,)
+          home: isFirstView.value ? const MainPage() : SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier, indexOfPlaylist: null)
       );
     },
     )
@@ -175,7 +175,7 @@ class MainPage extends StatelessWidget {
                         await prefs.setBool(KConstant.firstViewKey, false);
                     
                         Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) {
-                          return SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier,);
+                          return SongsCataloguePage(type: "song", songsValueNotifier: loadedSongsNotifier, indexOfPlaylist: null);
                         },));
                       },
                       child:
