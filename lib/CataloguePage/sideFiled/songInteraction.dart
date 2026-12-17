@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:music_player/consts/notifiers.dart';
 import 'package:music_player/sideFiles/loadNotifiers.dart';
+import 'package:music_player/sideFiles/songs.dart';
 
 import 'removingFaultyPaths.dart';
 import '../SongsCataloguePage.dart';
@@ -10,7 +11,7 @@ import '../SongsCataloguePage.dart';
 import '../../sideFiles/savingPrefs.dart';
 
 
-Future<void> changeSong(int index, ValueNotifier loadedSongsNotifier, scrollController) async {  
+Future<void> changeSong(int index, ValueNotifier songsValueNotifier, scrollController) async {  
 
   int direction = 1;
   if (currentSongIndex != null){
@@ -37,7 +38,7 @@ Future<void> changeSong(int index, ValueNotifier loadedSongsNotifier, scrollCont
 
   // stopping the previous song
   if (currentSongIndex != null){
-    loadedSongsNotifier.value[currentSongIndex!].isPlaying = false;
+    songsValueNotifier.value[currentSongIndex!].isPlaying = false;
   }
 
   // saving a new song that's currently playing
@@ -45,7 +46,7 @@ Future<void> changeSong(int index, ValueNotifier loadedSongsNotifier, scrollCont
   await saveCurrSong(currentSongIndex);
 
 
-  final song = loadedSongsNotifier.value[songsCount-1-index]; // opposite side of a list as we display songs right to left
+  final song = songsValueNotifier.value[songsCount-1-index]; // opposite side of a list as we display songs right to left
   song.isPlaying = true;
 
   try{
@@ -59,7 +60,7 @@ Future<void> changeSong(int index, ValueNotifier loadedSongsNotifier, scrollCont
     // deletes a song from out storage if the path is faulty
     // GOTTA ADD A POP UP ERROR NOTIF THAT PATH WAS DESTROYED
     else{
-      await deleteSong(song, index);
+      await deleteSong(song, index, songsValueNotifier);
     }
   } 
   on Exception{
@@ -68,7 +69,7 @@ Future<void> changeSong(int index, ValueNotifier loadedSongsNotifier, scrollCont
 }
 
 
-void playPauseSong(song, bool playing, int index) async {
+void playPauseSong(song, bool playing, int index, ValueNotifier songsValueNotifier) async {
   if (await File(song.path).exists()){
     if (playing){
       await audioPlayer.play();
@@ -81,14 +82,14 @@ void playPauseSong(song, bool playing, int index) async {
   // deletes a song from out storage if the path is faulty
   // GOTTA ADD A POP UP ERROR NOTIF THAT PATH WAS DESTROYED
   else{
-    await deleteSong(song, index);
+    await deleteSong(song, index, songsValueNotifier);
   }
 }
 
-void prevNextSong(String type, void Function(VoidCallback) setState, scrollController) async {
+void prevNextSong(String type, void Function(VoidCallback) setState, scrollController, ValueNotifier songsValueNotifier) async {
   // if skipping to the next song
   if (type == "next"){
-    await changeSong((currentSongIndex! + 1) % songsCount, loadedSongsNotifier, scrollController);
+    await changeSong((currentSongIndex! + 1) % songsCount, songsValueNotifier, scrollController);
     await saveCurrSong(currentSongIndex);
 
     // update the visuals (pause/play buttons + current song card)
@@ -98,7 +99,7 @@ void prevNextSong(String type, void Function(VoidCallback) setState, scrollContr
   // if going back to the previous song
   else{
     if (currentSongIndex! > 0){ // dont allow to go out of bounds (-1...)
-      await changeSong(currentSongIndex! - 1, loadedSongsNotifier, scrollController);
+      await changeSong(currentSongIndex! - 1, songsValueNotifier, scrollController);
       await saveCurrSong(currentSongIndex);
       
       // update the visuals (pause/play buttons + current song card)
@@ -107,7 +108,7 @@ void prevNextSong(String type, void Function(VoidCallback) setState, scrollContr
 
     // if a user clicks on a "previous song" button when it's already the first song then just re-start it
     else{
-      await changeSong(currentSongIndex!, loadedSongsNotifier, scrollController);
+      await changeSong(currentSongIndex!, songsValueNotifier, scrollController);
 
       // update the visuals (pause/play button)
       setState(() { });
@@ -126,11 +127,17 @@ String formatDuration(String time){
 
 
 // when a user purposefuly deletes a song
-Future<void> deleteSong(song, int index) async {
-  final songs = List.of(loadedSongsNotifier.value);
+Future<void> deleteSong(Song song, int index, ValueNotifier songsValueNotifier) async {
+  final List<Song> songs = List.of(songsValueNotifier.value);
   songs.remove(song);
-  loadedSongsNotifier.value = songs;
+  songsValueNotifier.value = songs;
+
   await saveAllSongs();
+
+  if (songPlayingIn.value != null){
+    allPlaylistsNotifier.value[songPlayingIn.value!].songsInside = songs;
+    await saveAllPlaylists();
+  }
   
   songsCount -= 1; // so it doesnt go out of range when re-building
 

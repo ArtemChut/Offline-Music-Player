@@ -8,7 +8,7 @@ import '../SongsCataloguePage.dart';
 bool changed = false;
 
 // CHECKING IF SONG HAS COME TO AN END
-StreamBuilder checkSongEnded(void Function(VoidCallback) setState, scrollController) {
+StreamBuilder checkSongEnded(void Function(VoidCallback) setState, scrollController, ValueNotifier songsValueNotifier) {
   return // CHECKING IF SONG HAS COME TO AN END
     StreamBuilder<PlayerState>(
       stream: audioPlayer.playerStateStream,
@@ -23,7 +23,7 @@ StreamBuilder checkSongEnded(void Function(VoidCallback) setState, scrollControl
           changed = true;
 
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            prevNextSong("next", setState, scrollController);
+            prevNextSong("next", setState, scrollController, songsValueNotifier);
           });
         }
 

@@ -4,11 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 import 'package:music_player/CataloguePage/SongsCataloguePage.dart';
+import 'package:music_player/MainPage.dart';
 
 import 'package:music_player/CataloguePage/sideFiled/songInteraction.dart';
 import 'package:music_player/PlaylistsPage/playlistInteractions.dart';
 import 'package:music_player/sideFiles/changingSongProps.dart';
-import 'package:music_player/sideFiles/loadNotifiers.dart';
 import 'package:music_player/sideFiles/songs.dart';
 
 import '../../sideFiles/savingPrefs.dart';
@@ -32,8 +32,6 @@ bool creatingPlaylist = false;
 
 List<int> selectedPlaylists = []; // saves indexes of all songs that are selected
 bool selecting = false; // whether a user is selecting multiple songs or not
-
-int playlistsCount = 0;
 
 int? currentSongIndex;
 
@@ -105,9 +103,6 @@ class _PlatlistsPage extends State<PlaylistsPage> {
 
   Future<void> initLoadData() async {
     await restoreScrollPosition(scrollController);
-
-    await initLoadPlaylists();
-    playlistsCount = allPlaylistsNotifier.value.length;
   }
 
 
@@ -331,7 +326,7 @@ class _PlatlistsPage extends State<PlaylistsPage> {
                       
                                               // removing each song one by one
                                               for (int playlist_index in selectedPlaylists){
-                                                deleteSong(loadedSongsNotifier.value[loadedSongsNotifier.value.length-1-playlist_index], loadedSongsNotifier.value.length-1-playlist_index);
+                                                deleteSong(loadedSongsNotifier.value[loadedSongsNotifier.value.length-1-playlist_index], loadedSongsNotifier.value.length-1-playlist_index, songsInsidePlaylist);
                                               }
                                               setState(() {
                                                 selecting = false;
@@ -340,7 +335,7 @@ class _PlatlistsPage extends State<PlaylistsPage> {
                                             }
                                             // if deleting a single song
                                             else{
-                                              deleteSong(playlist, index);
+                                              //deleteSong(playlist, index, songsInsidePlaylist);
                                             }
                                           case "name":
                                             changeSongProps("name", playlist, context, setState);

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
+
 import '../../consts/notifiers.dart';
 
 import '../../sideFiles/loadNotifiers.dart';
@@ -33,16 +35,15 @@ void adjustCurrSongIndex(index) async {
 }
 
 
-// IS ONLY BEING USED WHEN AN APP IS FIRST LOADED AS THIS FUNCTION REMOVES ALL THE SONGS WHERE A PATH WAS CORRUPTED, NOT ONLY 1 SPECIFIC SONG
-Future<void> removeFaultyPaths() async {
+// REMOVES ALL THE SONGS WHERE A PATH WAS CORRUPTED, NOT ONLY 1 SPECIFIC SONG
+Future<void> removeFaultyPaths(ValueNotifier songsValueNotifier, int? indexOfPlaylist) async {
   // REMOVING A SONG IF PATH IS INVALID
-  await initLoadSongsList();
-  final songs = loadedSongsNotifier.value;
+  final songs = songsValueNotifier.value;
 
   await initLoadCurrSong();
   currentSongIndex = currentSongNotifier.value;
 
-  final validSongs = <Song>[];
+  final List<Song> validSongs = [];
 
   int i = 0;
   for (final song in songs) {
@@ -56,8 +57,14 @@ Future<void> removeFaultyPaths() async {
   }
 
 
-  loadedSongsNotifier.value = validSongs;
-  await saveAllSongs();
+  songsValueNotifier.value = validSongs;
 
+  if (indexOfPlaylist != null){ // if a song from a playlist is being passed in (not from a list that holds all the songs loaded by a user)
+    allPlaylistsNotifier.value[indexOfPlaylist].songsInside = validSongs;
+  }
+    
+
+  await saveAllSongs();
+  await saveAllPlaylists();
   songsCount = validSongs.length;
 }

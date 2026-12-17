@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:music_player/CataloguePage/sideFiled/removingFaultyPaths.dart';
 
 import 'package:music_player/sideFiles/changingSongProps.dart';
 
@@ -78,7 +79,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
   ScrollController scrollController = ScrollController(); 
 
 
-  bool correctColour() {
+  bool correctSong() {
       if (widget.indexOfPlaylist == songPlayingIn.value){
           return true;
       }
@@ -101,6 +102,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
 
   Future<void> initLoadData() async {
     songsCount = widget.songsValueNotifier.value.length;
+    await removeFaultyPaths(widget.songsValueNotifier, widget.indexOfPlaylist);
 
 
     await initLoadCurrSong();
@@ -109,9 +111,9 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
     await restoreScrollPosition(scrollController);
 
 
-    if (currentSongIndex != null && widget.indexOfPlaylist == songPlayingIn.value){
+    if (currentSongIndex != null && widget.songsValueNotifier.value.isNotEmpty && widget.indexOfPlaylist == songPlayingIn.value){
       try{
-        await audioPlayer.setFilePath(loadedSongsNotifier.value[songsCount - 1 - currentSongIndex!].path); // loading the song using its path
+        await audioPlayer.setFilePath(widget.songsValueNotifier.value[songsCount - 1 - currentSongIndex!].path); // loading the song using its path
 
         await initLoadTimePlayed(); // loading a time where a song was left of
         final timePlayed = timePlayedNotifier.value;
@@ -253,7 +255,6 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                                     itemBuilder: (context, index) {
                                 
                                       final currSongIndexReversed = songsCount-1-index; // we add songs right to left, so we reverse the i
-                                  
                                       final song = listOfSongs[currSongIndexReversed];
                                 
                                     
@@ -302,7 +303,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                         
                                                   // removing each song one by one
                                                   for (int song_index in selectedSongs){
-                                                    deleteSong(loadedSongsNotifier.value[loadedSongsNotifier.value.length-1-song_index], loadedSongsNotifier.value.length-1-song_index);
+                                                    deleteSong(loadedSongsNotifier.value[loadedSongsNotifier.value.length-1-song_index], loadedSongsNotifier.value.length-1-song_index, widget.songsValueNotifier);
                                                   }
                                                   setState(() {
                                                     selecting = false;
@@ -311,7 +312,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                                                 }
                                                 // if deleting a single song
                                                 else{
-                                                  deleteSong(song, index);
+                                                  deleteSong(song, index, widget.songsValueNotifier);
                                                 }
                                               case "name":
                                                 changeSongProps("name", song, context, setState);
@@ -345,7 +346,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                                           child: SizedBox(
                                             width: cardWidth,
                                             child: Card(
-                                              color: index == currentSongIndex && correctColour() ? selectedCardColour : cardColour,
+                                              color: index == currentSongIndex && correctSong() ? selectedCardColour : cardColour,
                                         
                                               child: Stack(
                                                 children: [
@@ -392,7 +393,8 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                                                       selectedCardColour: selectedCardColour,
                                                       song: song,
                                                       currentSong: true,
-                                                      scrollController: scrollController
+                                                      scrollController: scrollController,
+                                                      songsValueNotifier: widget.songsValueNotifier
                                                     )
                                                   // if a song is a song not currently playing
                                                   : SongCard(
@@ -406,7 +408,8 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                                                       selectedCardColour: selectedCardColour,
                                                       song: song,
                                                       currentSong: false,
-                                                      scrollController: scrollController
+                                                      scrollController: scrollController,
+                                                      songsValueNotifier: widget.songsValueNotifier
                                                     ),
                                                 ),]
                                               ),

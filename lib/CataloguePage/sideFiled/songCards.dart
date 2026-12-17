@@ -15,7 +15,7 @@ import 'songInteraction.dart';
 2 variations of cards, a normal one with song name, artist name, album cover and a song currently playing which has skip/pause buttons and other info such as length of a song and such 
                                                         - - - - - - - - - - - */
 Padding SongCard( void Function(VoidCallback) setState,
-  {albumCoverSize, cardColour, cardWidth, currentSongIndex, index, screenHeight, selectedCardColour, song, currentSong, scrollController}
+  {albumCoverSize, cardColour, cardWidth, currentSongIndex, index, screenHeight, selectedCardColour, song, currentSong, scrollController, songsValueNotifier}
 
 ) {
   return Padding(
@@ -76,7 +76,7 @@ Padding SongCard( void Function(VoidCallback) setState,
                     children: [
                       // GO BACK TO A PREVIOUS SONG
                       IconButtonStyles.trasnferIconButton(
-                        action: () {prevNextSong("prev", setState, scrollController);}, 
+                        action: () {prevNextSong("prev", setState, scrollController, songsValueNotifier);}, 
                         icon: Icon(Icons.skip_previous_rounded)
                       ),
 
@@ -89,7 +89,7 @@ Padding SongCard( void Function(VoidCallback) setState,
                           });
                   
                           // play/pause a song depending on the input
-                          playPauseSong(song, song.isPlaying, index);
+                          playPauseSong(song, song.isPlaying, index, songsValueNotifier);
                   
                           await saveAllSongs();
                         }, 
@@ -98,7 +98,7 @@ Padding SongCard( void Function(VoidCallback) setState,
                   
                       // SKIP TO THE NEXT SONG IN THE QUEUE
                       IconButtonStyles.trasnferIconButton(
-                        action: () {prevNextSong("next", setState, scrollController);}, 
+                        action: () {prevNextSong("next", setState, scrollController, songsValueNotifier);}, 
                         icon: Icon(Icons.skip_next_rounded)
                       ),
                     ],
@@ -141,7 +141,7 @@ Padding SongCard( void Function(VoidCallback) setState,
           )
         ),
         // GO TO THE NEXT SONG IF THE ONE PLAYING HAS ENDED
-        checkSongEnded(setState, scrollController)
+        checkSongEnded(setState, scrollController, songsValueNotifier)
     ],),
   );
 }

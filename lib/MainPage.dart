@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:music_player/sideFiles/loadNotifiers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -10,8 +12,6 @@ import 'consts/styles.dart';
 import 'sideFiles/savingPrefs.dart';
 
 import 'CataloguePage/SongsCataloguePage.dart';
-
-import 'CataloguePage/sideFiled/removingFaultyPaths.dart';
 
 
 
@@ -50,6 +50,7 @@ Future<void> clearSongsInPlaylist() async {
 
 
 
+int playlistsCount = 0;
 
 // SETTING THE THEME OF OUR BACKGROUND
 void main() async {
@@ -71,8 +72,9 @@ void main() async {
   // loading a theme colour
   isLightModeNotifier.value = prefs.getBool(KConstant.themeModeKey) ?? false;
 
-  
-  await removeFaultyPaths();
+  await initLoadSongsList();
+  await initLoadPlaylists();
+  playlistsCount = allPlaylistsNotifier.value.length;
   
 
   runApp(
