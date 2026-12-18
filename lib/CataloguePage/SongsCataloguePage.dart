@@ -80,10 +80,10 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
 
 
   bool correctSong() {
-      if (widget.indexOfPlaylist == songPlayingIn.value){
-          return true;
-      }
-      return false;
+    if (widget.indexOfPlaylist == songPlayingIn.value){
+        return true;
+    }
+    return false;
   }
 
 
@@ -123,9 +123,7 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
         // if user interacts with a song before everything had enough time to be initialised - don't do anything
       }
     }
-
-
-}
+  }
 
 
 
@@ -261,10 +259,11 @@ class _SongsCatalogueState extends State<SongsCataloguePage> {
                                       return GestureDetector(
                                           // single left mouse click
                                           onTap: () async {
+                                            await changeSong(index, widget.songsValueNotifier, scrollController); // changing the song currently playing
+
                                             songPlayingIn.value = widget.indexOfPlaylist;
                                             await saveSongPlayingIn();
 
-                                            await changeSong(index, widget.songsValueNotifier, scrollController); // changing the song currently playing
                                             setState(() {
                                               // mb, ik it looks stupid but otherwise the update (new currently playing song) isnt being properly displayed
                                               currentSongIndex = currentSongIndex;

@@ -38,7 +38,12 @@ Future<void> changeSong(int index, ValueNotifier songsValueNotifier, scrollContr
 
   // stopping the previous song
   if (currentSongIndex != null){
-    songsValueNotifier.value[currentSongIndex!].isPlaying = false;
+    if (songPlayingIn.value == null){
+      songsValueNotifier.value[currentSongIndex!].isPlaying = false;
+    }
+    else{
+      allPlaylistsNotifier.value[songPlayingIn.value!].songsInside[currentSongIndex!].isPlaying = false;
+    }
   }
 
   // saving a new song that's currently playing

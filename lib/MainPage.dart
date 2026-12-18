@@ -73,6 +73,9 @@ void main() async {
   isLightModeNotifier.value = prefs.getBool(KConstant.themeModeKey) ?? false;
 
   await initLoadSongsList();
+
+  await loadSongPlayingIn();
+
   await initLoadPlaylists();
   playlistsCount = allPlaylistsNotifier.value.length;
   
